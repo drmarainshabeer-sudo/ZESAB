@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 214, 219, 220;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 0, 0, 0;
+    --background-end-rgb: 0, 0, 0;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+/* --- START: Added Fix for Input Text Color --- */
+
+/* Target input fields within a section that is meant to be light (e.g., has a white background).
+This ensures that even if the global color is white (in dark mode), 
+the text inside the input field stays dark (black) for readability on a white input background.
+*/
+input[type="text"], 
+input[type="email"], 
+input[type="password"] {
+  /* Use a dark color to override the inherited white text from the body in dark mode */
+  color: #1f2937; /* A dark gray, equivalent to Tailwind's text-gray-800 or text-gray-900 */
+}
+
+/* --- END: Added Fix for Input Text Color --- */

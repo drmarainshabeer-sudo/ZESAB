@@ -1,0 +1,64 @@
+// middleware.ts - StackBlitz Compatible Version
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+
+  // Public routes - no auth required
+  const publicRoutes = [
+    '/',
+    '/signin',
+    '/signup',
+    '/pricing',
+    '/usmle',
+    '/kmu',
+    '/forgot-password',
+    '/terms',
+    '/privacy',
+    '/verify-email',
+    '/auth/callback',
+  ];
+
+  // Check if route is public
+  const isPublicRoute = publicRoutes.some((route) => 
+    pathname === route || 
+    pathname.startsWith(`${route}/`) ||
+    pathname.startsWith('/usmle/demo') ||
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api')
+  );
+
+  // For now, allow everything through
+  // Auth will be checked client-side via useAuth hook
+  if (isPublicRoute) {
+    return NextResponse.next();
+  }
+
+  // Get all cookies to check for auth
+  const allCookies = req.cookies.getAll();
+  const hasAuthCookie = allCookies.some(cookie => 
+    cookie.name.includes('auth-token') || 
+    cookie.name.includes('sb-')
+  );
+
+  // If no auth cookie and not public route, redirect to signin
+  if (!hasAuthCookie) {
+    const url = req.nextUrl.clone();
+    url.pathname = '/signin';
+    url.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // Otherwise allow through
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except static files
+     */
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff|woff2)$).*)',
+  ],
+};
